@@ -14,6 +14,11 @@
     <style>
         .user-avatar-link {
             text-decoration: none;
+            color: #212529;
+        }
+
+        .user-avatar-link:hover {
+            color: #0d6efd;
         }
 
         .user-avatar-circle {
@@ -28,6 +33,7 @@
             align-items: center;
             justify-content: center;
             text-transform: uppercase;
+            flex-shrink: 0;
             transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
         }
 
@@ -35,6 +41,12 @@
             background-color: #0b5ed7;
             box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
             transform: translateY(-1px);
+        }
+
+        .user-display-name {
+            font-size: 0.92rem;
+            font-weight: 500;
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -76,12 +88,13 @@
                                 ? $"{displayName} - Back to Home"
                                 : $"{displayName} - Change display name";
 
-                            <li class="nav-item me-2">
-                                <a class="user-avatar-link d-inline-flex align-items-center"
+                            <li class="nav-item me-3">
+                                <a class="user-avatar-link d-inline-flex align-items-center gap-2"
                                    asp-controller="@targetController"
                                    asp-action="@targetAction"
                                    title="@avatarTitle">
                                     <span class="user-avatar-circle">@avatarInitial</span>
+                                    <span class="user-display-name">@displayName</span>
                                 </a>
                             </li>
                             <li class="nav-item">
