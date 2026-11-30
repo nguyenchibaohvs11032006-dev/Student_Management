@@ -19,6 +19,9 @@ public class Lecturer
     [StringLength(150)]
     public string? Department { get; set; }
 
+    public int? DepartmentId { get; set; }
+    public Department? DepartmentReference { get; set; }
+
     [Phone, StringLength(30)]
     public string? PhoneNumber { get; set; }
 

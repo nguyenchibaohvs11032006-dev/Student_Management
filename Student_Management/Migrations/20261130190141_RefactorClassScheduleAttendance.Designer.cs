@@ -12,8 +12,8 @@ using Student_Management.Data;
 namespace Student_Management.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20261130170040_UpdateClassroomRoom")]
-    partial class UpdateClassroomRoom
+    [Migration("20261130190141_RefactorClassScheduleAttendance")]
+    partial class RefactorClassScheduleAttendance
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -274,25 +274,13 @@ namespace Student_Management.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<decimal>("AbsencePercent")
-                        .HasPrecision(5, 2)
-                        .HasColumnType("decimal(5,2)");
-
                     b.Property<int>("ClassroomId")
                         .HasColumnType("int");
 
                     b.Property<DateTime>("EnrolledDate")
                         .HasColumnType("datetime2");
 
-                    b.Property<string>("Status")
-                        .IsRequired()
-                        .HasMaxLength(20)
-                        .HasColumnType("nvarchar(20)");
-
                     b.Property<int>("StudentId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("TotalAbsentPeriods")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -316,11 +304,17 @@ namespace Student_Management.Migrations
                     b.Property<int>("ClassroomId")
                         .HasColumnType("int");
 
+                    b.Property<int>("CourseId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("DayOfWeek")
                         .HasColumnType("int");
 
                     b.Property<TimeSpan>("EndTime")
                         .HasColumnType("time");
+
+                    b.Property<int?>("LecturerId")
+                        .HasColumnType("int");
 
                     b.Property<string>("Note")
                         .HasMaxLength(500)
@@ -344,6 +338,10 @@ namespace Student_Management.Migrations
 
                     b.HasIndex("ClassroomId");
 
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("LecturerId");
+
                     b.ToTable("ClassSchedules");
                 });
 
@@ -360,12 +358,6 @@ namespace Student_Management.Migrations
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)");
 
-                    b.Property<int>("CourseId")
-                        .HasColumnType("int");
-
-                    b.Property<int>("LecturerId")
-                        .HasColumnType("int");
-
                     b.Property<int>("MaxStudents")
                         .HasColumnType("int");
 
@@ -373,10 +365,6 @@ namespace Student_Management.Migrations
 
                     b.HasIndex("ClassCode")
                         .IsUnique();
-
-                    b.HasIndex("CourseId");
-
-                    b.HasIndex("LecturerId");
 
                     b.ToTable("Classrooms");
                 });
@@ -632,11 +620,6 @@ namespace Student_Management.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Classroom");
-                });
-
-            modelBuilder.Entity("Student_Management.Models.Classroom", b =>
-                {
                     b.HasOne("Student_Management.Models.Course", "Course")
                         .WithMany()
                         .HasForeignKey("CourseId")
@@ -646,8 +629,9 @@ namespace Student_Management.Migrations
                     b.HasOne("Student_Management.Models.Lecturer", "Lecturer")
                         .WithMany()
                         .HasForeignKey("LecturerId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Classroom");
 
                     b.Navigation("Course");
 

@@ -14,12 +14,16 @@ namespace Student_Management.Data
 
         public DbSet<Student> Students => Set<Student>();
         public DbSet<Lecturer> Lecturers => Set<Lecturer>();
+        public DbSet<Department> Departments => Set<Department>();
         public DbSet<Course> Courses => Set<Course>();
         public DbSet<Classroom> Classrooms => Set<Classroom>();
         public DbSet<ClassEnrollment> ClassEnrollments => Set<ClassEnrollment>();
         public DbSet<ClassSchedule> ClassSchedules => Set<ClassSchedule>();
+        public DbSet<ScheduleChangeRequest> ScheduleChangeRequests => Set<ScheduleChangeRequest>();
         public DbSet<LecturerCourse> LecturerCourses => Set<LecturerCourse>();
         public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
+        public DbSet<TuitionInvoice> TuitionInvoices => Set<TuitionInvoice>();
+        public DbSet<TuitionPayment> TuitionPayments => Set<TuitionPayment>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -33,6 +37,10 @@ namespace Student_Management.Data
                 .HasIndex(lecturer => lecturer.LecturerCode)
                 .IsUnique();
 
+            builder.Entity<Department>()
+                .HasIndex(department => department.Code)
+                .IsUnique();
+
             builder.Entity<Course>()
                 .HasIndex(course => course.CourseCode)
                 .IsUnique();
@@ -41,9 +49,21 @@ namespace Student_Management.Data
                 .Property(course => course.MaxAbsencePercent)
                 .HasPrecision(5, 2);
 
-            builder.Entity<ClassEnrollment>()
-                .Property(enrollment => enrollment.AbsencePercent)
-                .HasPrecision(5, 2);
+            builder.Entity<TuitionInvoice>()
+                .Property(invoice => invoice.TotalAmount)
+                .HasPrecision(18, 2);
+
+            builder.Entity<TuitionInvoice>()
+                .Property(invoice => invoice.PaidAmount)
+                .HasPrecision(18, 2);
+
+            builder.Entity<TuitionPayment>()
+                .Property(payment => payment.Amount)
+                .HasPrecision(18, 2);
+
+            builder.Entity<TuitionInvoice>()
+                .HasIndex(invoice => new { invoice.StudentId, invoice.TermName })
+                .IsUnique();
 
             builder.Entity<Classroom>()
                 .HasIndex(classroom => classroom.ClassCode)
@@ -59,10 +79,43 @@ namespace Student_Management.Data
             builder.Entity<AttendanceRecord>()
                 .HasIndex(item => new { item.ClassroomId, item.ClassScheduleId, item.StudentId, item.AttendanceDate });
 
+            builder.Entity<ScheduleChangeRequest>()
+                .HasIndex(item => new { item.LecturerId, item.Status });
+
             builder.Entity<Student>()
                 .HasOne(student => student.User)
                 .WithMany()
                 .HasForeignKey(student => student.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<ScheduleChangeRequest>()
+                .HasOne(item => item.Lecturer)
+                .WithMany()
+                .HasForeignKey(item => item.LecturerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<ScheduleChangeRequest>()
+                .HasOne(item => item.OriginalSchedule)
+                .WithMany()
+                .HasForeignKey(item => item.OriginalScheduleId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            builder.Entity<ScheduleChangeRequest>()
+                .HasOne(item => item.Classroom)
+                .WithMany()
+                .HasForeignKey(item => item.ClassroomId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<ScheduleChangeRequest>()
+                .HasOne(item => item.Course)
+                .WithMany()
+                .HasForeignKey(item => item.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<Lecturer>()
+                .HasOne(lecturer => lecturer.DepartmentReference)
+                .WithMany(department => department.Lecturers)
+                .HasForeignKey(lecturer => lecturer.DepartmentId)
                 .OnDelete(DeleteBehavior.SetNull);
 
             builder.Entity<Lecturer>()
@@ -75,18 +128,6 @@ namespace Student_Management.Data
                 .HasOne(course => course.Lecturer)
                 .WithMany(lecturer => lecturer.Courses)
                 .HasForeignKey(course => course.LecturerId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.Entity<Classroom>()
-                .HasOne(classroom => classroom.Course)
-                .WithMany()
-                .HasForeignKey(classroom => classroom.CourseId)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            builder.Entity<Classroom>()
-                .HasOne(classroom => classroom.Lecturer)
-                .WithMany()
-                .HasForeignKey(classroom => classroom.LecturerId)
                 .OnDelete(DeleteBehavior.Restrict);
 
             builder.Entity<ClassEnrollment>()
@@ -106,6 +147,18 @@ namespace Student_Management.Data
                 .WithMany(classroom => classroom.Schedules)
                 .HasForeignKey(schedule => schedule.ClassroomId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<ClassSchedule>()
+                .HasOne(schedule => schedule.Course)
+                .WithMany()
+                .HasForeignKey(schedule => schedule.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<ClassSchedule>()
+                .HasOne(schedule => schedule.Lecturer)
+                .WithMany()
+                .HasForeignKey(schedule => schedule.LecturerId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.Entity<LecturerCourse>()
                 .HasOne(item => item.Lecturer)
@@ -136,6 +189,18 @@ namespace Student_Management.Data
                 .WithMany()
                 .HasForeignKey(item => item.StudentId)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<TuitionInvoice>()
+                .HasOne(invoice => invoice.Student)
+                .WithMany()
+                .HasForeignKey(invoice => invoice.StudentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<TuitionPayment>()
+                .HasOne(payment => payment.Invoice)
+                .WithMany(invoice => invoice.Payments)
+                .HasForeignKey(payment => payment.InvoiceId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

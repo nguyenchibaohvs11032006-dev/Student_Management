@@ -1,5 +1,65 @@
 @model AttendanceSessionViewModel
 @{ ViewData["Title"] = "Take Attendance"; }
-<div class="d-flex justify-content-between align-items-center mb-3"><div><h1>Take attendance</h1><p class="text-muted mb-0">@Model.ClassCode · @Model.CourseName</p></div><a class="btn btn-outline-secondary" asp-action="Index">Back</a></div>
-<form asp-action="Session" method="get" class="row g-2 mb-4"><input type="hidden" name="classroomId" value="@Model.ClassroomId" /><div class="col-md-4"><label class="form-label">Schedule</label><select name="classScheduleId" class="form-select"><option value="">-- General attendance --</option>@foreach (var schedule in Model.Schedules) {<option value="@schedule.Id" selected="@(Model.ClassScheduleId == schedule.Id ? "selected" : null)">@(schedule.StudyDate?.ToString("yyyy-MM-dd") ?? schedule.DayOfWeek?.ToString()) @schedule.StartTime.ToString(@"hh\:mm")-@schedule.EndTime.ToString(@"hh\:mm") · @schedule.Room</option>}</select></div><div class="col-md-3"><label class="form-label">Attendance date</label><input type="date" name="attendanceDate" value="@Model.AttendanceDate.ToString("yyyy-MM-dd")" class="form-control" /></div><div class="col-md-2 align-self-end"><button class="btn btn-outline-primary">Load</button></div></form>
-<form asp-action="Session" method="post"><input type="hidden" asp-for="ClassroomId" /><input type="hidden" asp-for="ClassScheduleId" /><input type="hidden" asp-for="AttendanceDate" /><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Code</th><th>Student</th><th>Status</th><th>Absent periods</th><th>Note</th></tr></thead><tbody>@for (var index = 0; index < Model.Rows.Count; index++) {<tr><td>@Model.Rows[index].StudentCode<input asp-for="Rows[index].StudentId" type="hidden" /></td><td>@Model.Rows[index].StudentName</td><td><select asp-for="Rows[index].Status" class="form-select"><option value="Present">Present</option><option value="Absent">Absent</option></select></td><td><input asp-for="Rows[index].Periods" class="form-control" min="1" /></td><td><input asp-for="Rows[index].Note" class="form-control" /></td></tr>}</tbody></table></div><button class="btn btn-primary">Save attendance and recalculate</button></form>
+<h1>Take attendance</h1>
+<div class="alert alert-primary"><strong>@Model.CourseName</strong> · Class @Model.ClassCode · @Model.AttendanceDate.ToString("yyyy-MM-dd") · Total course periods: @Model.TotalCoursePeriods · Maximum absence: @Model.MaxAbsencePercent.ToString("0.##")%</div>
+<form asp-action="Session" method="get" class="row g-2 mb-4">
+    <input type="hidden" name="classroomId" value="@Model.ClassroomId" />
+    <div class="col-md-5">
+        <label class="form-label">Schedule</label>
+        <select name="classScheduleId" class="form-select" required>
+            @foreach (var schedule in Model.Schedules)
+            {
+                <option value="@schedule.Id" selected="@(Model.ClassScheduleId == schedule.Id ? "selected" : null)">@schedule.Course?.CourseName · @(schedule.StudyDate?.ToString("yyyy-MM-dd") ?? schedule.DayOfWeek?.ToString()) · @schedule.StartTime.ToString(@"hh\:mm")-@schedule.EndTime.ToString(@"hh\:mm") · @schedule.Periods periods · @schedule.Room</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Attendance date</label>
+        <input type="date" name="attendanceDate" value="@Model.AttendanceDate.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-md-2 align-self-end">
+        <button class="btn btn-outline-primary">Load</button>
+    </div>
+</form>
+<form asp-action="Session" method="post">
+    <input type="hidden" asp-for="ClassroomId" />
+    <input type="hidden" asp-for="ClassScheduleId" />
+    <input type="hidden" asp-for="AttendanceDate" />
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Code</th>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Absent periods</th>
+                    <th>Current absence</th>
+                    <th>Threshold</th>
+                    <th>Status</th>
+                    <th>Note</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (var index = 0; index < Model.Rows.Count; index++)
+                {
+                    <tr>
+                        <td>@Model.Rows[index].StudentCode<input asp-for="Rows[index].StudentId" type="hidden" /></td>
+                        <td>@Model.Rows[index].StudentName</td>
+                        <td>
+                            <select asp-for="Rows[index].Status" class="form-select">
+                                <option value="Present">Present</option>
+                                <option value="Absent">Absent</option>
+                            </select>
+                        </td>
+                        <td><input asp-for="Rows[index].Periods" class="form-control" min="1" value="@(Model.Rows[index].Periods > 0 ? Model.Rows[index].Periods : 1)" /></td>
+                        <td>@Model.Rows[index].TotalAbsentPeriods / @Model.Rows[index].AbsencePercent.ToString("0.##")%</td>
+                        <td>@Model.Rows[index].MaxAbsencePercent.ToString("0.##")%</td>
+                        <td><span class="badge text-bg-@(Model.Rows[index].CourseStatus == "Failed" ? "danger" : "success")">@(Model.Rows[index].CourseStatus == "Failed" ? "Rớt môn" : "Đang học")</span></td>
+                        <td><input asp-for="Rows[index].Note" class="form-control" /></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <button class="btn btn-primary">Save attendance</button>
+</form>

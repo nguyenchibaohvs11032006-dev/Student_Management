@@ -1,3 +1,4 @@
 <Solution>
+  <Project Path="Student_Management.Tests/Student_Management.Tests.csproj" />
   <Project Path="Student_Management/Student_Management.csproj" />
 </Solution>

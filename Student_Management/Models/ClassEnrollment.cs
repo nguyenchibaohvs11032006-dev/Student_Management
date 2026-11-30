@@ -15,12 +15,4 @@ public class ClassEnrollment
     [DataType(DataType.Date)]
     public DateTime EnrolledDate { get; set; } = DateTime.UtcNow.Date;
 
-    [Range(0, 100000)]
-    public int TotalAbsentPeriods { get; set; }
-
-    [Range(0, 100)]
-    public decimal AbsencePercent { get; set; }
-
-    [Required, StringLength(20)]
-    public string Status { get; set; } = "Active";
 }

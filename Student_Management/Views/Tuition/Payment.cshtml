@@ -1,0 +1,12 @@
+@model TuitionPaymentViewModel
+@{ ViewData["Title"] = "Record Tuition Payment"; }
+<h1>Record tuition payment</h1>
+<dl class="row"><dt class="col-sm-3">Student</dt><dd class="col-sm-9">@Model.StudentName</dd><dt class="col-sm-3">Term</dt><dd class="col-sm-9">@Model.TermName</dd><dt class="col-sm-3">Total</dt><dd class="col-sm-9">@Model.TotalAmount.ToString("N0")</dd><dt class="col-sm-3">Paid</dt><dd class="col-sm-9">@Model.PaidAmount.ToString("N0")</dd><dt class="col-sm-3">Remaining</dt><dd class="col-sm-9">@Model.RemainingAmount.ToString("N0")</dd></dl>
+<form asp-action="Payment" method="post" class="row g-3">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div><input asp-for="InvoiceId" type="hidden" />
+    <div class="col-md-6"><label asp-for="Amount" class="form-label"></label><input asp-for="Amount" class="form-control" max="@Model.RemainingAmount" /><span asp-validation-for="Amount" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="PaymentMethod" class="form-label"></label><select asp-for="PaymentMethod" class="form-select"><option>Cash</option><option>Bank transfer</option><option>Card</option><option>Other</option></select><span asp-validation-for="PaymentMethod" class="text-danger"></span></div>
+    <div class="col-12"><label asp-for="Note" class="form-label"></label><textarea asp-for="Note" class="form-control"></textarea></div>
+    <div class="col-12"><button class="btn btn-primary">Save payment</button> <a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.InvoiceId">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

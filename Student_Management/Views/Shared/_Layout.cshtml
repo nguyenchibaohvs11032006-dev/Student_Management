@@ -11,167 +11,92 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Student_Management.styles.css" asp-append-version="true" />
-    <style>
-        .user-avatar-link {
-            text-decoration: none;
-            color: #212529;
-        }
-
-        .user-avatar-link:hover {
-            color: #0d6efd;
-        }
-
-        .user-avatar-circle {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background-color: #0d6efd;
-            color: #ffffff;
-            font-size: 0.9rem;
-            font-weight: 600;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            text-transform: uppercase;
-            flex-shrink: 0;
-            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
-        }
-
-        .user-avatar-link:hover .user-avatar-circle {
-            background-color: #0b5ed7;
-            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
-            transform: translateY(-1px);
-        }
-
-        .user-display-name {
-            font-size: 0.92rem;
-            font-weight: 500;
-            white-space: nowrap;
-        }
-    </style>
 </head>
 <body>
-    <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
-            <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">Student_Management</a>
-                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
-                        aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="navbar-toggler-icon"></span>
-                </button>
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between">
-                    <ul class="navbar-nav flex-grow-1">
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Index">Home</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link text-dark" asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
-                        </li>
-                        @if (User.IsInRole("Admin"))
-                        {
-                            <li class="nav-item dropdown">
-                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown">Admin</a>
-                                <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Index">Admin Dashboard</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Admin" asp-action="Users">Users</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Students" asp-action="Index">Students</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Lecturers" asp-action="Index">Lecturers</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Courses" asp-action="Index">Courses</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Classes" asp-action="Index">Classes</a></li>
-                                    <li><a class="dropdown-item" asp-controller="Attendance" asp-action="Index">Attendance</a></li>
-                                </ul>
-                            </li>
-                        }
-                        @if (User.IsInRole("Lecturer"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Attendance" asp-action="Index">Attendance</a>
-                            </li>
-                        }
-                        @if (User.IsInRole("Student") || User.IsInRole("Lecturer"))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link text-dark" asp-controller="Schedule" asp-action="MySchedule">My Schedule</a>
-                            </li>
-                        }
-                    </ul>
-
-                    <ul class="navbar-nav ms-auto align-items-center">
-                        @if (SignInManager.IsSignedIn(User))
-                        {
-                            var displayName = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "U";
-                            var avatarInitial = displayName.Trim().Length > 0
-                                ? displayName.Trim().Substring(0, 1)
-                                : "U";
-
-                            var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
-                            var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
-                            var isOnProfilePage = string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase)
-                                                  && string.Equals(currentAction, "Profile", StringComparison.OrdinalIgnoreCase);
-
-                            var targetController = isOnProfilePage ? "Home" : "Account";
-                            var targetAction = isOnProfilePage ? "Index" : "Profile";
-                            var avatarTitle = isOnProfilePage
-                                ? $"{displayName} - Back to Home"
-                                : $"{displayName} - Change display name";
-
-                            <li class="nav-item me-3">
-                                <a class="user-avatar-link d-inline-flex align-items-center gap-2"
-                                   asp-controller="@targetController"
-                                   asp-action="@targetAction"
-                                   title="@avatarTitle">
-                                    <span class="user-avatar-circle">@avatarInitial</span>
-                                    <span class="user-display-name">@displayName</span>
-                                </a>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
-                                </form>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item me-2">
-                                <a class="btn btn-outline-primary btn-sm" asp-controller="Account" asp-action="Login">Login</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Register</a>
-                            </li>
-                        }
-                    </ul>
-                </div>
+    <div class="app-shell">
+        <aside class="app-sidebar" id="appSidebar">
+            <div class="sidebar-brand">
+                <a asp-area="" asp-controller="Home" asp-action="Index">Student<span>_Management</span></a>
+                <button class="sidebar-close d-lg-none" type="button" data-sidebar-toggle aria-label="Close navigation">×</button>
             </div>
-        </nav>
-    </header>
-    <div class="container">
-        <main role="main" class="pb-3">
-            @if (TempData["StatusMessage"] is string statusMessage)
-            {
-                <div class="alert alert-success alert-dismissible fade show" role="alert">
-                    @statusMessage
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-            @if (TempData["ErrorMessage"] is string errorMessage)
-            {
-                <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                    @errorMessage
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                </div>
-            }
-            @RenderBody()
-        </main>
-    </div>
-
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            © 2026 - Student_Management - <a asp-area="" asp-controller="Home" asp-action="Privacy">Privacy</a>
+            <div class="sidebar-caption">Navigation</div>
+            <nav class="sidebar-nav">
+                <a class="sidebar-link" asp-area="" asp-controller="Home" asp-action="Index"><span class="sidebar-icon">⌂</span>Home</a>
+                @if (User.IsInRole("Admin"))
+                {
+                    <div class="sidebar-section">Administration</div>
+                    <a class="sidebar-link" asp-controller="Admin" asp-action="Index"><span class="sidebar-icon">▦</span>Admin Dashboard</a>
+                    <a class="sidebar-link" asp-controller="Admin" asp-action="Users"><span class="sidebar-icon">●</span>Users</a>
+                    <a class="sidebar-link" asp-controller="Students" asp-action="Index"><span class="sidebar-icon">♙</span>Students</a>
+                    <a class="sidebar-link" asp-controller="Lecturers" asp-action="Index"><span class="sidebar-icon">♟</span>Lecturers</a>
+                    <a class="sidebar-link" asp-controller="Courses" asp-action="Index"><span class="sidebar-icon">▤</span>Courses</a>
+                    <a class="sidebar-link" asp-controller="Classes" asp-action="Index"><span class="sidebar-icon">▥</span>Classes</a>
+                    <a class="sidebar-link" asp-controller="Attendance" asp-action="Index"><span class="sidebar-icon">✓</span>Attendance</a>
+                    <a class="sidebar-link" asp-controller="Tuition" asp-action="Index"><span class="sidebar-icon">$</span>Tuition</a>
+                    <a class="sidebar-link" asp-controller="AdminScheduleRequests" asp-action="Index"><span class="sidebar-icon">↔</span>Schedule approval</a>
+                }
+                @if (User.IsInRole("Lecturer"))
+                {
+                    <div class="sidebar-section">Lecturer</div>
+                    <a class="sidebar-link" asp-controller="Attendance" asp-action="Index"><span class="sidebar-icon">✓</span>Attendance</a>
+                    <a class="sidebar-link" asp-controller="LecturerSchedules" asp-action="Index"><span class="sidebar-icon">↔</span>Teaching requests</a>
+                }
+                @if (User.IsInRole("Student") || User.IsInRole("Lecturer"))
+                {
+                    <div class="sidebar-section">My learning</div>
+                    <a class="sidebar-link" asp-controller="Schedule" asp-action="MySchedule"><span class="sidebar-icon">▣</span>My Schedule</a>
+                }
+                @if (User.IsInRole("Student"))
+                {
+                    <a class="sidebar-link" asp-controller="StudentTuition" asp-action="Index"><span class="sidebar-icon">$</span>My Tuition</a>
+                }
+            </nav>
+            <div class="sidebar-account">
+                @if (SignInManager.IsSignedIn(User))
+                {
+                    var displayName = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "U";
+                    var avatarInitial = displayName.Trim().Length > 0 ? displayName.Trim().Substring(0, 1) : "U";
+                    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+                    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+                    var isOnProfilePage = string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase) && string.Equals(currentAction, "Profile", StringComparison.OrdinalIgnoreCase);
+                    var targetController = isOnProfilePage ? "Home" : "Account";
+                    var targetAction = isOnProfilePage ? "Index" : "Profile";
+                    <a class="account-card" asp-controller="@targetController" asp-action="@targetAction">
+                        <span class="user-avatar-circle">@avatarInitial</span><span class="user-display-name">@displayName</span>
+                    </a>
+                    <form asp-controller="Account" asp-action="Logout" method="post"><button type="submit" class="btn btn-sidebar-logout w-100">Logout</button></form>
+                }
+                else
+                {
+                    <div class="d-grid gap-2"><a class="btn btn-sidebar-light" asp-controller="Account" asp-action="Login">Login</a><a class="btn btn-sidebar-primary" asp-controller="Account" asp-action="Register">Register</a></div>
+                }
+            </div>
+        </aside>
+        <button class="sidebar-backdrop" type="button" data-sidebar-toggle aria-label="Close navigation"></button>
+        <div class="app-main">
+            <header class="mobile-header d-lg-none"><button class="sidebar-toggle" type="button" data-sidebar-toggle aria-label="Open navigation">☰</button><span>@ViewData["Title"]</span></header>
+            <main role="main" class="app-content">
+                @if (TempData["StatusMessage"] is string statusMessage)
+                {
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">@statusMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                }
+                @if (TempData["ErrorMessage"] is string errorMessage)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">@errorMessage<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>
+                }
+                @RenderBody()
+            </main>
+            <footer class="app-footer">© 2026 - Student_Management</footer>
         </div>
-    </footer>
+    </div>
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script>
+        document.querySelectorAll('[data-sidebar-toggle]').forEach(function (button) {
+            button.addEventListener('click', function () { document.body.classList.toggle('sidebar-open'); });
+        });
+    </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

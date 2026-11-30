@@ -1,0 +1,110 @@
+@model TuitionIndexViewModel
+@{
+    ViewData["Title"] = "Tuition";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Tuition</h1>
+    <a class="btn btn-primary" asp-action="Create">Create invoice</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <input asp-for="Search" class="form-control" placeholder="Student code or name" />
+    </div>
+    <div class="col-md-3">
+        <select asp-for="TermName" class="form-select">
+            <option value="">All terms</option>
+            @foreach (var term in (IEnumerable<string>)(ViewBag.TermNames ?? Array.Empty<string>()))
+            {
+                <option value="@term">@term</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3">
+        <select asp-for="Status" class="form-select">
+            <option value="">All statuses</option>
+            <option value="Unpaid">Unpaid</option>
+            <option value="Partial">Partial</option>
+            <option value="Paid">Paid</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary">Filter</button>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">Total billed</div>
+                <strong>@Model.TotalAmount.ToString("N0")</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">Total collected</div>
+                <strong>@Model.PaidAmount.ToString("N0")</strong>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <div class="text-muted">Outstanding</div>
+                <strong>@Model.RemainingAmount.ToString("N0")</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th>Term</th>
+                <th>Total</th>
+                <th>Paid</th>
+                <th>Remaining</th>
+                <th>Status</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var invoice in Model.Invoices)
+            {
+                var isPaid = invoice.Status == "Paid" || invoice.RemainingAmount <= 0;
+                var isPartial = !isPaid && (invoice.Status == "Partial" || invoice.PaidAmount > 0);
+                var statusLabel = isPaid ? "Đã thanh toán (Paid)" : isPartial ? "Thanh toán một phần (Partial)" : "Chưa thanh toán (Unpaid)";
+                var badgeStyle = isPaid
+                    ? "background-color: #198754; color: #ffffff;"
+                    : isPartial
+                        ? "background-color: #0dcaf0; color: #000000;"
+                        : "background-color: #ffc107; color: #000000;";
+
+                <tr>
+                    <td>@invoice.Student?.StudentCode - @invoice.Student?.FullName</td>
+                    <td>@invoice.TermName</td>
+                    <td>@invoice.TotalAmount.ToString("N0")</td>
+                    <td>@invoice.PaidAmount.ToString("N0")</td>
+                    <td>@invoice.RemainingAmount.ToString("N0")</td>
+                    <td>
+                        <span class="badge" style="@badgeStyle">@statusLabel</span>
+                    </td>
+                    <td class="text-end">
+                        <a asp-action="Details" asp-route-id="@invoice.Id">Details</a>
+                        @if (invoice.RemainingAmount > 0)
+                        {
+                            <span>|</span>
+                            <a asp-action="Payment" asp-route-id="@invoice.Id">Payment</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,9 +1,9 @@
 @{ ViewData["Title"] = "Admin Dashboard"; }
-<div class="d-flex justify-content-between align-items-center mb-4"><h1>Admin Dashboard</h1><a class="btn btn-primary" asp-action="Users">Manage users</a></div>
+<div class="page-heading d-flex justify-content-between align-items-center mb-4"><div><span class="home-eyebrow">Administration</span><h1>Admin Dashboard</h1></div><a class="btn btn-primary" asp-action="Users">Manage users</a></div>
 <div class="row g-4">
-    <div class="col-md-3"><div class="card border-primary shadow-sm"><div class="card-body"><h6 class="text-muted">Users</h6><div class="display-6">@ViewBag.UserCount</div></div></div></div>
-    <div class="col-md-3"><div class="card border-success shadow-sm"><div class="card-body"><h6 class="text-muted">Students</h6><div class="display-6">@ViewBag.StudentCount</div></div></div></div>
-    <div class="col-md-3"><div class="card border-info shadow-sm"><div class="card-body"><h6 class="text-muted">Lecturers</h6><div class="display-6">@ViewBag.LecturerCount</div></div></div></div>
-    <div class="col-md-3"><div class="card border-warning shadow-sm"><div class="card-body"><h6 class="text-muted">Courses</h6><div class="display-6">@ViewBag.CourseCount</div></div></div></div>
+    <div class="col-md-3"><div class="home-kpi"><span class="home-kpi-label">Users</span><strong>@ViewBag.UserCount</strong><small>Registered accounts</small></div></div>
+    <div class="col-md-3"><div class="home-kpi"><span class="home-kpi-label">Students</span><strong>@ViewBag.StudentCount</strong><small>Student records</small></div></div>
+    <div class="col-md-3"><div class="home-kpi"><span class="home-kpi-label">Lecturers</span><strong>@ViewBag.LecturerCount</strong><small>Teaching staff</small></div></div>
+    <div class="col-md-3"><div class="home-kpi"><span class="home-kpi-label">Courses</span><strong>@ViewBag.CourseCount</strong><small>Available courses</small></div></div>
 </div>
-<div class="card mt-4 shadow-sm"><div class="card-body"><h5>Quick actions</h5><a class="btn btn-outline-success me-2" asp-controller="Students" asp-action="Create">Add student</a><a class="btn btn-outline-info me-2" asp-controller="Lecturers" asp-action="Create">Add lecturer</a><a class="btn btn-outline-warning" asp-controller="Courses" asp-action="Create">Add course</a></div></div>
+<div class="card mt-4 shadow-sm"><div class="card-body"><h5 class="text-navy">Quick actions</h5><a class="btn btn-outline-primary me-2" asp-controller="Students" asp-action="Create">Add student</a><a class="btn btn-outline-primary me-2" asp-controller="Lecturers" asp-action="Create">Add lecturer</a><a class="btn btn-outline-primary" asp-controller="Courses" asp-action="Create">Add course</a></div></div>

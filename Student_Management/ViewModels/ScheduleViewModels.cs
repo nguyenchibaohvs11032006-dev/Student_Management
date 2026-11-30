@@ -7,6 +7,7 @@ public class ScheduleItemViewModel
     public ClassSchedule Schedule { get; set; } = new();
     public Classroom Classroom { get; set; } = new();
     public ClassEnrollment? Enrollment { get; set; }
+    public CourseAbsenceViewModel? CourseAbsence { get; set; }
 }
 
 public class MyScheduleViewModel

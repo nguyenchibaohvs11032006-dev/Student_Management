@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Student_Management.Models;
 using System.Security.Claims;
 
 namespace Student_Management.Data
@@ -10,6 +12,7 @@ namespace Student_Management.Data
             using var scope = serviceProvider.CreateScope();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
             string[] roles = { "Admin", "Lecturer", "Student" };
 
@@ -22,6 +25,7 @@ namespace Student_Management.Data
             }
 
             await EnsureAdminAsync(userManager);
+            await EnsureDepartmentsAsync(dbContext);
         }
 
         private static async Task EnsureAdminAsync(
@@ -56,6 +60,26 @@ namespace Student_Management.Data
             {
                 await userManager.AddClaimAsync(user, new Claim("DisplayName", "System Admin"));
             }
+        }
+
+        private static async Task EnsureDepartmentsAsync(ApplicationDbContext dbContext)
+        {
+            if (await dbContext.Departments.AnyAsync())
+            {
+                return;
+            }
+
+            var departments = new List<Department>
+            {
+                new() { Code = "IT", Name = "Công nghệ thông tin" },
+                new() { Code = "SE", Name = "Kỹ thuật phần mềm" },
+                new() { Code = "IS", Name = "Hệ thống thông tin" },
+                new() { Code = "CS", Name = "Khoa học máy tính" },
+                new() { Code = "SEC", Name = "An toàn thông tin" }
+            };
+
+            dbContext.Departments.AddRange(departments);
+            await dbContext.SaveChangesAsync();
         }
     }
 }

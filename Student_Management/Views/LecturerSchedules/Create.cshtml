@@ -1,0 +1,18 @@
+@model LecturerScheduleRequestViewModel
+@{ ViewData["Title"] = Model.OriginalScheduleId.HasValue ? "Request Schedule Change" : "Request Teaching Schedule"; }
+<h1>@ViewData["Title"]</h1>
+<form asp-action="@(Model.OriginalScheduleId.HasValue ? "Change" : "Create")" method="post" class="row g-3 col-lg-8">
+    <div asp-validation-summary="All" class="text-danger"></div>
+    <input asp-for="OriginalScheduleId" type="hidden" />
+    <div class="col-md-6"><label asp-for="ClassroomId" class="form-label">Class</label><select asp-for="ClassroomId" class="form-select">@foreach (var item in Model.Classrooms) { <option value="@item.Id">@item.ClassCode</option> }</select></div>
+    <div class="col-md-6"><label asp-for="CourseId" class="form-label">Course</label><select asp-for="CourseId" class="form-select">@foreach (var item in Model.Courses) { <option value="@item.Id">@item.CourseCode - @item.CourseName</option> }</select></div>
+    <div class="col-md-6"><label asp-for="DayOfWeek" class="form-label"></label><select asp-for="DayOfWeek" asp-items="Html.GetEnumSelectList<DayOfWeek>()" class="form-select"><option value="">-- Recurring day --</option></select></div>
+    <div class="col-md-6"><label asp-for="StudyDate" class="form-label"></label><input asp-for="StudyDate" class="form-control" /></div>
+    <div class="col-md-6"><label asp-for="StartTime" class="form-label"></label><input asp-for="StartTime" class="form-control" /></div>
+    <div class="col-md-6"><label asp-for="EndTime" class="form-label"></label><input asp-for="EndTime" class="form-control" /></div>
+    <div class="col-md-6"><label asp-for="Periods" class="form-label"></label><input asp-for="Periods" class="form-control" min="1" /></div>
+    <div class="col-md-6"><label asp-for="Room" class="form-label"></label><input asp-for="Room" class="form-control" /></div>
+    <div class="col-12"><label asp-for="Note" class="form-label"></label><textarea asp-for="Note" class="form-control"></textarea></div>
+    <div class="col-12"><button class="btn btn-primary">Submit for approval</button> <a class="btn btn-secondary" asp-action="Index">Cancel</a></div>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
