@@ -1,0 +1,8 @@
+@model Classroom
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post" class="row g-3 col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input asp-for="Id" type="hidden" />
+    <div class="col-md-6"><label asp-for="ClassCode" class="form-label"></label><input asp-for="ClassCode" class="form-control" /><span asp-validation-for="ClassCode" class="text-danger"></span></div>
+    <div class="col-md-6"><label asp-for="MaxStudents" class="form-label"></label><input asp-for="MaxStudents" class="form-control" /><span asp-validation-for="MaxStudents" class="text-danger"></span></div>
+    <div class="col-12"><button class="btn btn-primary">Save</button> <a class="btn btn-secondary" asp-action="Index">Cancel</a></div>
+</form>

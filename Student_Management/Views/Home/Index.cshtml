@@ -1,8 +1,117 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+@{
+    ViewData["Title"] = "Home";
+
+    var displayName = User.FindFirst("DisplayName")?.Value;
+    if (string.IsNullOrWhiteSpace(displayName))
+    {
+        displayName = User.FindFirst("FullName")?.Value;
+    }
+    if (string.IsNullOrWhiteSpace(displayName))
+    {
+        displayName = User.FindFirst("name")?.Value;
+    }
+    if (string.IsNullOrWhiteSpace(displayName))
+    {
+        displayName = User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+    }
+    if (string.IsNullOrWhiteSpace(displayName))
+    {
+        displayName = User.Identity?.Name;
+    }
+    if (string.IsNullOrWhiteSpace(displayName))
+    {
+        displayName = "Member";
+    }
+
+    var roleLabel = User.IsInRole("Admin") ? "Administrator"
+        : User.IsInRole("Lecturer") ? "Lecturer"
+        : User.IsInRole("Student") ? "Student"
+        : "Member";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<section class="home-page">
+    <div class="home-hero">
+        <div>
+            <span class="home-eyebrow">Student Management Portal</span>
+            <h1>Welcome back, @displayName</h1>
+            <p>Manage your academic activities from one organized workspace.</p>
+        </div>
+        <div class="home-hero-meta">
+            <span class="home-role-badge">@roleLabel</span>
+            <span class="home-date">@DateTime.Now.ToString("dddd, MMMM d, yyyy")</span>
+        </div>
+    </div>
+
+    <div class="row g-3 home-kpis">
+        @if (User.IsInRole("Admin"))
+        {
+            <div class="col-sm-6 col-xl-3"><div class="home-kpi"><span class="home-kpi-label">Users</span><strong>@(ViewBag.UserCount ?? "-")</strong><small>Registered accounts</small></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="home-kpi"><span class="home-kpi-label">Students</span><strong>@(ViewBag.StudentCount ?? "-")</strong><small>Student records</small></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="home-kpi"><span class="home-kpi-label">Lecturers</span><strong>@(ViewBag.LecturerCount ?? "-")</strong><small>Teaching staff</small></div></div>
+            <div class="col-sm-6 col-xl-3"><div class="home-kpi"><span class="home-kpi-label">Courses</span><strong>@(ViewBag.CourseCount ?? "-")</strong><small>Available courses</small></div></div>
+        }
+        else if (User.IsInRole("Lecturer"))
+        {
+            <div class="col-sm-6 col-xl-4"><div class="home-kpi"><span class="home-kpi-label">My classes</span><strong>-</strong><small>Assigned teaching classes</small></div></div>
+            <div class="col-sm-6 col-xl-4"><div class="home-kpi"><span class="home-kpi-label">Schedules</span><strong>-</strong><small>Upcoming sessions</small></div></div>
+            <div class="col-sm-6 col-xl-4"><div class="home-kpi"><span class="home-kpi-label">Attendance</span><strong>-</strong><small>Records to review</small></div></div>
+        }
+        else
+        {
+            <div class="col-sm-6 col-xl-4"><div class="home-kpi"><span class="home-kpi-label">My schedule</span><strong>-</strong><small>Upcoming sessions</small></div></div>
+            <div class="col-sm-6 col-xl-4"><div class="home-kpi"><span class="home-kpi-label">Attendance</span><strong>-</strong><small>Course progress</small></div></div>
+            <div class="col-sm-6 col-xl-4"><div class="home-kpi"><span class="home-kpi-label">Tuition</span><strong>-</strong><small>Payment overview</small></div></div>
+        }
+    </div>
+
+    <div class="row g-4 mt-1">
+        <div class="col-lg-7">
+            <div class="card home-panel h-100">
+                <div class="card-header"><h2>Quick access</h2><span>Go to a workspace</span></div>
+                <div class="card-body home-links">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <a class="home-link" asp-controller="Admin" asp-action="Index"><span>▦</span><div><strong>Admin dashboard</strong><small>Overview and management tools</small></div><b>→</b></a>
+                        <a class="home-link" asp-controller="Students" asp-action="Index"><span>♙</span><div><strong>Manage students</strong><small>Review student records</small></div><b>→</b></a>
+                        <a class="home-link" asp-controller="Classes" asp-action="Index"><span>▥</span><div><strong>Manage classes</strong><small>Classes and schedules</small></div><b>→</b></a>
+                        <a class="home-link" asp-controller="Tuition" asp-action="Index"><span>$</span><div><strong>Tuition</strong><small>Invoices and payments</small></div><b>→</b></a>
+                    }
+                    else if (User.IsInRole("Lecturer"))
+                    {
+                        <a class="home-link" asp-controller="Schedule" asp-action="MySchedule"><span>▣</span><div><strong>My schedule</strong><small>View teaching sessions</small></div><b>→</b></a>
+                        <a class="home-link" asp-controller="Attendance" asp-action="Index"><span>✓</span><div><strong>Attendance</strong><small>Record and review attendance</small></div><b>→</b></a>
+                        <a class="home-link" asp-controller="LecturerSchedules" asp-action="Index"><span>↔</span><div><strong>Teaching requests</strong><small>Manage schedule requests</small></div><b>→</b></a>
+                    }
+                    else
+                    {
+                        <a class="home-link" asp-controller="Schedule" asp-action="MySchedule"><span>▣</span><div><strong>My schedule</strong><small>View your upcoming sessions</small></div><b>→</b></a>
+                        <a class="home-link" asp-controller="StudentTuition" asp-action="Index"><span>$</span><div><strong>My tuition</strong><small>Review tuition and payments</small></div><b>→</b></a>
+                    }
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-5">
+            <div class="card home-panel h-100">
+                <div class="card-header"><h2>Helpful notes</h2><span>Keep your account up to date</span></div>
+                <div class="card-body home-notes">
+                    @if (User.IsInRole("Admin"))
+                    {
+                        <div class="home-note"><b>01</b><p>Keep student, lecturer, course, and class information accurate.</p></div>
+                        <div class="home-note"><b>02</b><p>Review schedule requests before they are used for teaching.</p></div>
+                    }
+                    else if (User.IsInRole("Lecturer"))
+                    {
+                        <div class="home-note"><b>01</b><p>Check your schedule regularly for the latest approved sessions.</p></div>
+                        <div class="home-note"><b>02</b><p>Record attendance carefully after each class.</p></div>
+                    }
+                    else
+                    {
+                        <div class="home-note"><b>01</b><p>Check your schedule and attendance progress regularly.</p></div>
+                        <div class="home-note"><b>02</b><p>Review tuition details and payment status before the due date.</p></div>
+                    }
+                    <a class="home-note-link" asp-controller="Account" asp-action="Profile">Update your profile <span>→</span></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

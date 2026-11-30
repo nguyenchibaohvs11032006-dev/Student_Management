@@ -1,0 +1,42 @@
+@model IEnumerable<AdminUserListItemViewModel>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Users</h1>
+    <a class="btn btn-primary" asp-action="CreateUser">Create user</a>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Display name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var user in Model)
+            {
+                <tr>
+                    <td>@user.DisplayName</td>
+                    <td>@user.Email</td>
+                    <td class="text-dark">@user.Role</td>
+                    <td class="text-dark">@(user.IsLocked ? "Locked" : "Active")</td>
+                    <td class="text-end">
+                        <a class="btn btn-sm btn-outline-primary" asp-action="EditUserRole" asp-route-id="@user.Id">Role</a>
+                        <a class="btn btn-sm btn-outline-secondary" asp-action="ResetPassword" asp-route-id="@user.Id">Password</a>
+                        <form class="d-inline" asp-action="ToggleLockUser" method="post">
+                            <input type="hidden" name="id" value="@user.Id" />
+                            <button class="btn btn-sm btn-outline-danger" type="submit">@(user.IsLocked ? "Unlock" : "Lock")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,4 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Student_Management.Models;
+using System.Security.Claims;
 
 namespace Student_Management.Data
 {
@@ -9,6 +12,7 @@ namespace Student_Management.Data
             using var scope = serviceProvider.CreateScope();
             var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
             var userManager = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser>>();
+            var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
             string[] roles = { "Admin", "Lecturer", "Student" };
 
@@ -20,16 +24,14 @@ namespace Student_Management.Data
                 }
             }
 
-            await EnsureUserAsync(userManager, "admin@studentmanagement.local", "Admin@12345", "Admin");
-            await EnsureUserAsync(userManager, "lecturer@studentmanagement.local", "Lecturer@12345", "Lecturer");
-            await EnsureUserAsync(userManager, "student@studentmanagement.local", "Student@12345", "Student");
+            await EnsureAdminAsync(userManager);
+            await EnsureDepartmentsAsync(dbContext);
         }
 
-        private static async Task EnsureUserAsync(
+        private static async Task EnsureAdminAsync(
             UserManager<IdentityUser> userManager,
-            string email,
-            string password,
-            string role)
+            string email = "admin@student.edu.vn",
+            string password = "Admin@123")
         {
             var user = await userManager.FindByEmailAsync(email);
             if (user == null)
@@ -48,10 +50,36 @@ namespace Student_Management.Data
                 }
             }
 
-            if (!await userManager.IsInRoleAsync(user, role))
+            if (!await userManager.IsInRoleAsync(user, "Admin"))
             {
-                await userManager.AddToRoleAsync(user, role);
+                await userManager.AddToRoleAsync(user, "Admin");
             }
+
+            var claims = await userManager.GetClaimsAsync(user);
+            if (!claims.Any(claim => claim.Type == "DisplayName"))
+            {
+                await userManager.AddClaimAsync(user, new Claim("DisplayName", "System Admin"));
+            }
+        }
+
+        private static async Task EnsureDepartmentsAsync(ApplicationDbContext dbContext)
+        {
+            if (await dbContext.Departments.AnyAsync())
+            {
+                return;
+            }
+
+            var departments = new List<Department>
+            {
+                new() { Code = "IT", Name = "Công nghệ thông tin" },
+                new() { Code = "SE", Name = "Kỹ thuật phần mềm" },
+                new() { Code = "IS", Name = "Hệ thống thông tin" },
+                new() { Code = "CS", Name = "Khoa học máy tính" },
+                new() { Code = "SEC", Name = "An toàn thông tin" }
+            };
+
+            dbContext.Departments.AddRange(departments);
+            await dbContext.SaveChangesAsync();
         }
     }
 }

@@ -1,0 +1,65 @@
+@model MyScheduleViewModel
+@{
+    ViewData["Title"] = "My Schedule";
+}
+
+<h1 class="mb-1">My schedule</h1>
+<p class="text-muted">@Model.ProfileName · @Model.ProfileType</p>
+
+@if (Model.Items.Count == 0)
+{
+    <div class="alert alert-info">No schedules are available for your profile.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Class</th>
+                    <th>Course</th>
+                    <th>Lecturer</th>
+                    <th>Day/date</th>
+                    <th>Time</th>
+                    <th>Room</th>
+                    <th>Periods</th>
+                    <th>Absence</th>
+                    <th>Status</th>
+                    <th>Note</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Items)
+                {
+                    var isFailed = item.CourseAbsence?.Status == "Failed";
+                    var statusText = isFailed ? "Rớt môn" : "Đang học";
+                    var statusStyle = isFailed
+                        ? "background-color: #dc3545; color: #ffffff;"
+                        : "background-color: #198754; color: #ffffff;";
+
+                    <tr>
+                        <td>@item.Classroom.ClassCode</td>
+                        <td>@item.Schedule.Course?.CourseName</td>
+                        <td>@item.Schedule.Lecturer?.FullName</td>
+                        <td>@(item.Schedule.StudyDate?.ToString("yyyy-MM-dd") ?? item.Schedule.DayOfWeek?.ToString())</td>
+                        <td>@item.Schedule.StartTime.ToString(@"hh\:mm") - @item.Schedule.EndTime.ToString(@"hh\:mm")</td>
+                        <td>@item.Schedule.Room</td>
+                        <td>@item.Schedule.Periods</td>
+                        <td>@(item.CourseAbsence == null ? "-" : $"{item.CourseAbsence.TotalAbsentPeriods} / {item.CourseAbsence.AbsencePercent:0.##}%")</td>
+                        <td>
+                            @if (item.CourseAbsence != null)
+                            {
+                                <span class="badge" style="@statusStyle">@statusText</span>
+                            }
+                            else
+                            {
+                                <span>-</span>
+                            }
+                        </td>
+                        <td>@item.Schedule.Note</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

@@ -1,0 +1,51 @@
+@model IEnumerable<Classroom>
+@{
+    ViewData["Title"] = "Classes";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Classes</h1>
+    <a class="btn btn-primary" asp-action="Create">Create class</a>
+</div>
+
+<form class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input name="search" value="@ViewBag.Search" class="form-control" placeholder="Search class code or course" />
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary">Search</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-hover align-middle">
+        <thead>
+            <tr>
+                <th>Class code</th>
+                <th>Courses</th>
+                <th>Students</th>
+                <th>Schedules</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model) {
+                var courses = item.Schedules.Where(schedule => schedule.Course != null)
+                    .Select(schedule => schedule.Course!.CourseName)
+                    .Distinct()
+                    .ToList();
+            <tr>
+                <td>@item.ClassCode</td>
+                <td>@string.Join(", ", courses)</td>
+                <td class="text-dark">@item.Enrollments.Count / @item.MaxStudents</td>
+                <td>@item.Schedules.Count</td>
+                <td class="text-end">
+                    <a asp-action="Details" asp-route-id="@item.Id">Manage</a> |
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a class="text-danger" asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                </td>
+            </tr>
+            }
+        </tbody>
+    </table>
+</div>

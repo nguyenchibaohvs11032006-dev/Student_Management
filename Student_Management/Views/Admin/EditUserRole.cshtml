@@ -1,0 +1,4 @@
+@model EditUserRoleViewModel
+@{ ViewData["Title"] = "Edit User Role"; }
+<h1>Edit user role</h1><form asp-action="EditUserRole" method="post" class="col-md-6"><div asp-validation-summary="ModelOnly" class="text-danger"></div><input asp-for="Id" type="hidden" /><p><strong>@Model.Email</strong></p><div class="mb-3"><label asp-for="Role" class="form-label"></label><select asp-for="Role" class="form-select"><option>Admin</option><option>Lecturer</option><option>Student</option></select></div><button class="btn btn-primary">Save</button> <a class="btn btn-secondary" asp-action="Users">Cancel</a></form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

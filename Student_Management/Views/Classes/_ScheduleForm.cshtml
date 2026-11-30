@@ -1,0 +1,53 @@
+@model ClassScheduleViewModel
+<form asp-action="@(Model.Id == 0 ? "AddSchedule" : "EditSchedule")" method="post" class="row g-3 col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+    <input asp-for="Id" type="hidden" />
+    <input asp-for="ClassroomId" type="hidden" />
+    <div class="col-md-6">
+        <label asp-for="CourseId" class="form-label"></label>
+        <select asp-for="CourseId" asp-items="ViewBag.CourseId" class="form-select">
+            <option value="">-- Select course --</option>
+        </select>
+        <span asp-validation-for="CourseId" class="text-danger"></span>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="LecturerId" class="form-label"></label>
+        <select asp-for="LecturerId" asp-items="ViewBag.LecturerId" class="form-select">
+            <option value="">-- Optional lecturer --</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="DayOfWeek" class="form-label"></label>
+        <select asp-for="DayOfWeek" asp-items="Html.GetEnumSelectList<DayOfWeek>()" class="form-select">
+            <option value="">-- Recurring day --</option>
+        </select>
+    </div>
+    <div class="col-md-6">
+        <label asp-for="StudyDate" class="form-label"></label>
+        <input asp-for="StudyDate" class="form-control" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="StartTime" class="form-label"></label>
+        <input asp-for="StartTime" class="form-control" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="EndTime" class="form-label"></label>
+        <input asp-for="EndTime" class="form-control" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Periods" class="form-label"></label>
+        <input asp-for="Periods" class="form-control" min="1" />
+    </div>
+    <div class="col-md-6">
+        <label asp-for="Room" class="form-label"></label>
+        <input asp-for="Room" class="form-control" />
+    </div>
+    <div class="col-12">
+        <label asp-for="Note" class="form-label"></label>
+        <textarea asp-for="Note" class="form-control"></textarea>
+    </div>
+    <div class="col-12">
+        <button class="btn btn-primary">Save</button>
+        <a class="btn btn-secondary" asp-action="Details" asp-route-id="@Model.ClassroomId">Cancel</a>
+    </div>
+</form>
