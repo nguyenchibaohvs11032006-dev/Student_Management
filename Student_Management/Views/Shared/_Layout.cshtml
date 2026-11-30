@@ -11,6 +11,32 @@
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Student_Management.styles.css" asp-append-version="true" />
+    <style>
+        .user-avatar-link {
+            text-decoration: none;
+        }
+
+        .user-avatar-circle {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background-color: #0d6efd;
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-transform: uppercase;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+        }
+
+        .user-avatar-link:hover .user-avatar-circle {
+            background-color: #0b5ed7;
+            box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.2);
+            transform: translateY(-1px);
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -34,8 +60,29 @@
                     <ul class="navbar-nav ms-auto align-items-center">
                         @if (SignInManager.IsSignedIn(User))
                         {
+                            var displayName = User.FindFirst("DisplayName")?.Value ?? User.Identity?.Name ?? "U";
+                            var avatarInitial = displayName.Trim().Length > 0
+                                ? displayName.Trim().Substring(0, 1)
+                                : "U";
+
+                            var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+                            var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+                            var isOnProfilePage = string.Equals(currentController, "Account", StringComparison.OrdinalIgnoreCase)
+                                                  && string.Equals(currentAction, "Profile", StringComparison.OrdinalIgnoreCase);
+
+                            var targetController = isOnProfilePage ? "Home" : "Account";
+                            var targetAction = isOnProfilePage ? "Index" : "Profile";
+                            var avatarTitle = isOnProfilePage
+                                ? $"{displayName} - Back to Home"
+                                : $"{displayName} - Change display name";
+
                             <li class="nav-item me-2">
-                                <span class="nav-link text-dark">Hello, @User.Identity?.Name</span>
+                                <a class="user-avatar-link d-inline-flex align-items-center"
+                                   asp-controller="@targetController"
+                                   asp-action="@targetAction"
+                                   title="@avatarTitle">
+                                    <span class="user-avatar-circle">@avatarInitial</span>
+                                </a>
                             </li>
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">

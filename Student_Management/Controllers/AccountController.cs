@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Student_Management.ViewModels;
 
@@ -76,6 +78,10 @@ namespace Student_Management.Controllers
                 return View(model);
             }
 
+            var displayName = string.IsNullOrWhiteSpace(model.DisplayName)
+                ? model.Email
+                : model.DisplayName.Trim();
+
             var user = new IdentityUser
             {
                 UserName = model.Email,
@@ -86,6 +92,8 @@ namespace Student_Management.Controllers
             var result = await _userManager.CreateAsync(user, model.Password);
             if (result.Succeeded)
             {
+                await _userManager.AddClaimAsync(user, new Claim("DisplayName", displayName));
+
                 if (await _roleManager.RoleExistsAsync("Student"))
                 {
                     await _userManager.AddToRoleAsync(user, "Student");
@@ -101,6 +109,65 @@ namespace Student_Management.Controllers
             }
 
             return View(model);
+        }
+
+        [Authorize]
+        [HttpGet]
+        public async Task<IActionResult> Profile()
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            var claims = await _userManager.GetClaimsAsync(user);
+            var displayName = claims.FirstOrDefault(c => c.Type == "DisplayName")?.Value
+                              ?? user.UserName
+                              ?? user.Email
+                              ?? string.Empty;
+
+            var model = new ProfileViewModel
+            {
+                DisplayName = displayName,
+                Email = user.Email
+            };
+
+            return View(model);
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Profile(ProfileViewModel model)
+        {
+            var user = await _userManager.GetUserAsync(User);
+            if (user == null)
+            {
+                return RedirectToAction(nameof(Login));
+            }
+
+            model.Email = user.Email;
+
+            if (!ModelState.IsValid)
+            {
+                return View(model);
+            }
+
+            var newDisplayName = model.DisplayName.Trim();
+            var claims = await _userManager.GetClaimsAsync(user);
+            var existingDisplayNameClaim = claims.FirstOrDefault(c => c.Type == "DisplayName");
+
+            if (existingDisplayNameClaim != null)
+            {
+                await _userManager.RemoveClaimAsync(user, existingDisplayNameClaim);
+            }
+
+            await _userManager.AddClaimAsync(user, new Claim("DisplayName", newDisplayName));
+            await _signInManager.RefreshSignInAsync(user);
+
+            TempData["StatusMessage"] = "Display name updated successfully.";
+            return RedirectToAction(nameof(Profile));
         }
 
         [HttpPost]
