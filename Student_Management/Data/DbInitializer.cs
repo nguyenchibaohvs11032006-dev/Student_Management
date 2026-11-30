@@ -1,4 +1,5 @@
 ﻿using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
 
 namespace Student_Management.Data
 {
@@ -20,16 +21,13 @@ namespace Student_Management.Data
                 }
             }
 
-            await EnsureUserAsync(userManager, "admin@studentmanagement.local", "Admin@12345", "Admin");
-            await EnsureUserAsync(userManager, "lecturer@studentmanagement.local", "Lecturer@12345", "Lecturer");
-            await EnsureUserAsync(userManager, "student@studentmanagement.local", "Student@12345", "Student");
+            await EnsureAdminAsync(userManager);
         }
 
-        private static async Task EnsureUserAsync(
+        private static async Task EnsureAdminAsync(
             UserManager<IdentityUser> userManager,
-            string email,
-            string password,
-            string role)
+            string email = "admin@student.edu.vn",
+            string password = "Admin@123")
         {
             var user = await userManager.FindByEmailAsync(email);
             if (user == null)
@@ -48,9 +46,15 @@ namespace Student_Management.Data
                 }
             }
 
-            if (!await userManager.IsInRoleAsync(user, role))
+            if (!await userManager.IsInRoleAsync(user, "Admin"))
             {
-                await userManager.AddToRoleAsync(user, role);
+                await userManager.AddToRoleAsync(user, "Admin");
+            }
+
+            var claims = await userManager.GetClaimsAsync(user);
+            if (!claims.Any(claim => claim.Type == "DisplayName"))
+            {
+                await userManager.AddClaimAsync(user, new Claim("DisplayName", "System Admin"));
             }
         }
     }

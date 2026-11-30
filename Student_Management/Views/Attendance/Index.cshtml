@@ -1,0 +1,3 @@
+@model IEnumerable<AttendanceClassViewModel>
+@{ ViewData["Title"] = "Attendance"; }
+<h1>Attendance</h1><div class="table-responsive"><table class="table table-hover"><thead><tr><th>Class</th><th>Course</th><th>Lecturer</th><th>Students</th><th>Records</th><th></th></tr></thead><tbody>@foreach (var item in Model) {<tr><td>@item.Classroom.ClassCode</td><td>@item.Classroom.Course?.CourseName</td><td>@item.Classroom.Lecturer?.FullName</td><td>@item.Classroom.Enrollments.Count / @item.Classroom.MaxStudents</td><td>@item.AttendanceCount</td><td><a class="btn btn-sm btn-primary" asp-action="Session" asp-route-classroomId="@item.Classroom.Id">Take attendance</a></td></tr>}</tbody></table></div>

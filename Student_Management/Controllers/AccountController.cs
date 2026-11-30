@@ -94,7 +94,7 @@ namespace Student_Management.Controllers
             {
                 await _userManager.AddClaimAsync(user, new Claim("DisplayName", displayName));
 
-                if (await _roleManager.RoleExistsAsync("Student"))
+                if (await _roleManager.RoleExistsAsync("Student") && !await _userManager.IsInRoleAsync(user, "Student"))
                 {
                     await _userManager.AddToRoleAsync(user, "Student");
                 }
