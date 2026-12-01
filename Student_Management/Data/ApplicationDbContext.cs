@@ -18,6 +18,7 @@ namespace Student_Management.Data
         public DbSet<Course> Courses => Set<Course>();
         public DbSet<Classroom> Classrooms => Set<Classroom>();
         public DbSet<ClassEnrollment> ClassEnrollments => Set<ClassEnrollment>();
+        public DbSet<ScheduleRegistrationRequest> ScheduleRegistrationRequests => Set<ScheduleRegistrationRequest>();
         public DbSet<ClassSchedule> ClassSchedules => Set<ClassSchedule>();
         public DbSet<ScheduleChangeRequest> ScheduleChangeRequests => Set<ScheduleChangeRequest>();
         public DbSet<LecturerCourse> LecturerCourses => Set<LecturerCourse>();
@@ -72,6 +73,27 @@ namespace Student_Management.Data
             builder.Entity<ClassEnrollment>()
                 .HasIndex(enrollment => new { enrollment.ClassroomId, enrollment.StudentId })
                 .IsUnique();
+
+            builder.Entity<ScheduleRegistrationRequest>()
+                .HasIndex(request => new { request.StudentId, request.ClassroomId, request.Status });
+
+            builder.Entity<ScheduleRegistrationRequest>()
+                .HasOne(request => request.Student)
+                .WithMany()
+                .HasForeignKey(request => request.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<ScheduleRegistrationRequest>()
+                .HasOne(request => request.Classroom)
+                .WithMany()
+                .HasForeignKey(request => request.ClassroomId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<ScheduleRegistrationRequest>()
+                .HasOne(request => request.ReviewedByUser)
+                .WithMany()
+                .HasForeignKey(request => request.ReviewedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.Entity<LecturerCourse>()
                 .HasKey(item => new { item.LecturerId, item.CourseId });

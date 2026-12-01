@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Student_Management.Attributes;
 using Student_Management.Models;
 
 namespace Student_Management.ViewModels;
@@ -22,6 +23,7 @@ public class LecturerFormViewModel
     public int? DepartmentId { get; set; }
 
     [Phone, StringLength(30)]
+    [VnPhoneNumber]
     public string? PhoneNumber { get; set; }
 
     public List<int> CourseIds { get; set; } = new();

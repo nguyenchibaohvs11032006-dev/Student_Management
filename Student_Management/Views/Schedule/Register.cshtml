@@ -1,0 +1,137 @@
+@model ScheduleRegistrationViewModel
+@{
+    ViewData["Title"] = "Register Schedule";
+}
+
+<div class="page-heading d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="home-eyebrow">Student services</span>
+        <h1>Register Schedule</h1>
+        <p class="text-muted mb-0">Choose a class to add to your weekly schedule.</p>
+    </div>
+    <a class="btn btn-outline-primary" asp-action="MySchedule">My Schedule</a>
+</div>
+
+<form asp-action="Register" method="get" class="card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-8">
+            <label asp-for="Search" class="form-label">Search class or course</label>
+            <input asp-for="Search" class="form-control" placeholder="Enter class code or course name" />
+        </div>
+        <div class="col-md-auto">
+            <button type="submit" class="btn btn-primary">Search</button>
+            <a class="btn btn-outline-secondary" asp-action="Register">Clear</a>
+        </div>
+    </div>
+</form>
+
+<div class="card mb-4">
+    <div class="card-header"><h2 class="h5 mb-0">My registration requests</h2></div>
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 align-middle">
+            <thead><tr><th>Class</th><th>Status</th><th>Submitted</th><th>Note</th><th></th></tr></thead>
+            <tbody>
+                @if (Model.Requests.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-muted">You have not submitted a registration request.</td></tr>
+                }
+                else
+                {
+                    @foreach (var request in Model.Requests)
+                    {
+                        <tr>
+                            <td>@request.Classroom?.ClassCode</td>
+                            <td><span class="badge request-status-@request.Status.ToLowerInvariant()">@request.Status</span></td>
+                            <td>@request.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                            <td>@(string.IsNullOrWhiteSpace(request.Note) ? "-" : request.Note)</td>
+                            <td>
+                                @if (request.Status == ScheduleRegistrationRequest.PendingStatus)
+                                {
+                                    <form asp-action="Unenroll" method="post">
+                                        <input type="hidden" name="classroomId" value="@request.ClassroomId" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel request</button>
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@if (Model.Classes.Count == 0)
+{
+    <div class="alert alert-info">No classes with approved schedules are currently available.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var item in Model.Classes)
+        {
+            <div class="col-12 col-xl-6">
+                <div class="card h-100 schedule-registration-card">
+                    <div class="card-header d-flex justify-content-between align-items-start gap-3">
+                        <div>
+                            <h2 class="h5 mb-1">@item.Classroom.ClassCode</h2>
+                            <span class="text-white-50">@item.Schedules.FirstOrDefault()?.Course?.CourseName</span>
+                        </div>
+                        @if (item.IsEnrolled)
+                        {
+                            <span class="badge text-bg-success">Registered</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-light">Available</span>
+                        }
+                    </div>
+                    <div class="card-body">
+                        <div class="registration-meta mb-3">
+                            <span><strong>Capacity:</strong> @item.EnrollmentCount / @item.Classroom.MaxStudents</span>
+                            <span><strong>Lecturer:</strong> @(item.Schedules.FirstOrDefault()?.Lecturer?.FullName ?? "Not assigned")</span>
+                        </div>
+                        <h3 class="h6 text-navy">Class schedules</h3>
+                        <div class="schedule-list mb-3">
+                            @foreach (var schedule in item.Schedules)
+                            {
+                                <div class="schedule-list-item">
+                                    <span>@(schedule.StudyDate?.ToString("yyyy-MM-dd") ?? schedule.DayOfWeek?.ToString() ?? "Date not set")</span>
+                                    <span>@schedule.StartTime.ToString(@"hh\:mm") - @schedule.EndTime.ToString(@"hh\:mm")</span>
+                                    <span>Room: @schedule.Room</span>
+                                </div>
+                            }
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(item.Schedules.FirstOrDefault()?.Note))
+                        {
+                            <p class="small text-muted mb-3"><strong>Note:</strong> @item.Schedules.FirstOrDefault()?.Note</p>
+                        }
+                        @if (item.ActiveRequest?.Status == ScheduleRegistrationRequest.PendingStatus)
+                        {
+                            <div class="alert alert-warning py-2">Registration request pending approval.</div>
+                            <form asp-action="Unenroll" method="post">
+                                <input type="hidden" name="classroomId" value="@item.Classroom.Id" />
+                                <button type="submit" class="btn btn-outline-danger w-100">Cancel request</button>
+                            </form>
+                        }
+                        else if (item.IsEnrolled || item.ActiveRequest?.Status == ScheduleRegistrationRequest.ApprovedStatus)
+                        {
+                            <div class="alert alert-success py-2 mb-0">Registration approved.</div>
+                        }
+                        else if (item.EnrollmentCount >= item.Classroom.MaxStudents)
+                        {
+                            <button type="button" class="btn btn-secondary w-100" disabled>Class is full</button>
+                        }
+                        else
+                        {
+                            <form asp-action="Enroll" method="post">
+                                <input type="hidden" name="classroomId" value="@item.Classroom.Id" />
+                                <button type="submit" class="btn btn-primary w-100">Register this class</button>
+                            </form>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}

@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
+using Student_Management.Attributes;
 
 namespace Student_Management.Models;
 
@@ -23,6 +24,7 @@ public class Lecturer
     public Department? DepartmentReference { get; set; }
 
     [Phone, StringLength(30)]
+    [VnPhoneNumber]
     public string? PhoneNumber { get; set; }
 
     public string? UserId { get; set; }

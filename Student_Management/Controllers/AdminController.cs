@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Student_Management.Data;
+using Student_Management.Models;
 using Student_Management.ViewModels;
 
 namespace Student_Management.Controllers;
@@ -71,7 +72,9 @@ public class AdminController : Controller
             return View(model);
         }
 
-        var user = new IdentityUser { UserName = model.Email, Email = model.Email, EmailConfirmed = true };
+        var email = model.Email.Trim();
+        var displayName = model.DisplayName.Trim();
+        var user = new IdentityUser { UserName = email, Email = email, EmailConfirmed = true };
         var result = await _userManager.CreateAsync(user, model.Password);
         if (!result.Succeeded)
         {
@@ -79,8 +82,11 @@ public class AdminController : Controller
             return View(model);
         }
 
-        await _userManager.AddClaimAsync(user, new Claim("DisplayName", model.DisplayName.Trim()));
+        await _userManager.AddClaimAsync(user, new Claim("DisplayName", displayName));
         await _userManager.AddToRoleAsync(user, model.Role);
+
+        await EnsureRoleProfileAsync(user, model.Role, email, displayName);
+
         TempData["StatusMessage"] = "User created successfully.";
         return RedirectToAction(nameof(Users));
     }
@@ -108,8 +114,66 @@ public class AdminController : Controller
         if (!removeResult.Succeeded) { AddErrors(removeResult); return View(model); }
         var addResult = await _userManager.AddToRoleAsync(user, model.Role);
         if (!addResult.Succeeded) { AddErrors(addResult); return View(model); }
+
+        var email = (user.Email ?? user.UserName ?? string.Empty).Trim();
+        var claims = await _userManager.GetClaimsAsync(user);
+        var displayName = claims.FirstOrDefault(c => c.Type == "DisplayName")?.Value
+            ?? (!string.IsNullOrEmpty(email) ? email.Split('@')[0] : model.Role);
+
+        await EnsureRoleProfileAsync(user, model.Role, email, displayName);
+
         TempData["StatusMessage"] = "User role updated successfully.";
         return RedirectToAction(nameof(Users));
+    }
+
+    private async Task EnsureRoleProfileAsync(IdentityUser user, string role, string email, string displayName)
+    {
+        if (string.Equals(role, "Student", StringComparison.OrdinalIgnoreCase))
+        {
+            var existingStudent = await _context.Students.FirstOrDefaultAsync(s =>
+                s.UserId == user.Id ||
+                (!string.IsNullOrEmpty(email) && s.Email.ToLower() == email.ToLower()));
+
+            if (existingStudent == null)
+            {
+                _context.Students.Add(new Student
+                {
+                    UserId = user.Id,
+                    FullName = displayName,
+                    Email = email,
+                    StudentCode = $"SV{DateTime.Now:yyMMddHHmmss}"
+                });
+                await _context.SaveChangesAsync();
+            }
+            else if (string.IsNullOrWhiteSpace(existingStudent.UserId))
+            {
+                existingStudent.UserId = user.Id;
+                await _context.SaveChangesAsync();
+            }
+        }
+        else if (string.Equals(role, "Lecturer", StringComparison.OrdinalIgnoreCase))
+        {
+            var existingLecturer = await _context.Lecturers.FirstOrDefaultAsync(l =>
+                l.UserId == user.Id ||
+                (!string.IsNullOrEmpty(email) && l.Email.ToLower() == email.ToLower()));
+
+            if (existingLecturer == null)
+            {
+                _context.Lecturers.Add(new Lecturer
+                {
+                    UserId = user.Id,
+                    FullName = displayName,
+                    Email = email,
+                    LecturerCode = $"GV{DateTime.Now:yyMMddHHmmss}"
+                });
+                await _context.SaveChangesAsync();
+            }
+            else if (string.IsNullOrWhiteSpace(existingLecturer.UserId))
+            {
+                existingLecturer.UserId = user.Id;
+                await _context.SaveChangesAsync();
+            }
+        }
     }
 
     [HttpPost]

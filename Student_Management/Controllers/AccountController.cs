@@ -2,6 +2,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using Student_Management.Data;
+using Student_Management.Models;
 using Student_Management.ViewModels;
 
 namespace Student_Management.Controllers
@@ -11,15 +14,18 @@ namespace Student_Management.Controllers
         private readonly SignInManager<IdentityUser> _signInManager;
         private readonly UserManager<IdentityUser> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
+        private readonly ApplicationDbContext _context;
 
         public AccountController(
             SignInManager<IdentityUser> signInManager,
             UserManager<IdentityUser> userManager,
-            RoleManager<IdentityRole> roleManager)
+            RoleManager<IdentityRole> roleManager,
+            ApplicationDbContext context)
         {
             _signInManager = signInManager;
             _userManager = userManager;
             _roleManager = roleManager;
+            _context = context;
         }
 
         [HttpGet]
@@ -57,12 +63,22 @@ namespace Student_Management.Controllers
 
             if (result.Succeeded)
             {
+                var roles = await _userManager.GetRolesAsync(user);
+
+                if (roles.Contains("Lecturer", StringComparer.OrdinalIgnoreCase))
+                {
+                    await EnsureLecturerProfileAsync(user, displayName: null);
+                }
+
+                if (roles.Contains("Student", StringComparer.OrdinalIgnoreCase))
+                {
+                    await EnsureStudentProfileAsync(user, displayName: null);
+                }
+
                 if (!string.IsNullOrWhiteSpace(returnUrl) && Url.IsLocalUrl(returnUrl))
                 {
                     return Redirect(returnUrl);
                 }
-
-                var roles = await _userManager.GetRolesAsync(user);
 
                 if (roles.Contains("Admin", StringComparer.OrdinalIgnoreCase))
                 {
@@ -110,7 +126,6 @@ namespace Student_Management.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
-            // Nếu DisplayName không có trên form hoặc để trống thì tự gán mặc định trước khi validate
             if (string.IsNullOrWhiteSpace(model.DisplayName))
             {
                 var fallbackName = !string.IsNullOrWhiteSpace(model.Email)
@@ -159,7 +174,13 @@ namespace Student_Management.Controllers
 
             if (!await _roleManager.RoleExistsAsync("Student"))
             {
-                await _roleManager.CreateAsync(new IdentityRole("Student"));
+                var roleCreateResult = await _roleManager.CreateAsync(new IdentityRole("Student"));
+                if (!roleCreateResult.Succeeded)
+                {
+                    AddErrors(roleCreateResult);
+                    await _userManager.DeleteAsync(user);
+                    return View(model);
+                }
             }
 
             var roleResult = await _userManager.AddToRoleAsync(user, "Student");
@@ -170,9 +191,95 @@ namespace Student_Management.Controllers
                 return View(model);
             }
 
+            try
+            {
+                await EnsureStudentProfileAsync(user, displayName);
+            }
+            catch (Exception ex)
+            {
+                await _userManager.DeleteAsync(user);
+                ModelState.AddModelError(string.Empty, $"Không thể khởi tạo hồ sơ sinh viên: {ex.Message}");
+                return View(model);
+            }
+
             await _signInManager.SignOutAsync();
             TempData["StatusMessage"] = "Bạn đã đăng ký thành công, vui lòng đăng nhập.";
             return RedirectToAction(nameof(Login));
+        }
+
+        [HttpGet]
+        public IActionResult AccessDenied(string? returnUrl = null)
+        {
+            TempData["ErrorMessage"] = "Bạn không có quyền truy cập chức năng này.";
+            return RedirectToAction("Index", "Home");
+        }
+
+        private async Task EnsureStudentProfileAsync(IdentityUser user, string? displayName)
+        {
+            var email = (user.Email ?? user.UserName ?? string.Empty).Trim();
+            var resolvedName = !string.IsNullOrWhiteSpace(displayName)
+                ? displayName.Trim()
+                : (await _userManager.GetClaimsAsync(user)).FirstOrDefault(c => c.Type == "DisplayName")?.Value
+                  ?? (!string.IsNullOrWhiteSpace(email) ? email.Split('@')[0] : "Student");
+
+            var existingStudent = await _context.Students.FirstOrDefaultAsync(s =>
+                s.UserId == user.Id ||
+                (!string.IsNullOrWhiteSpace(email) && s.Email.ToLower() == email.ToLower()));
+
+            if (existingStudent != null)
+            {
+                if (string.IsNullOrWhiteSpace(existingStudent.UserId))
+                {
+                    existingStudent.UserId = user.Id;
+                    await _context.SaveChangesAsync();
+                }
+                return;
+            }
+
+            var student = new Student
+            {
+                UserId = user.Id,
+                Email = email,
+                FullName = resolvedName,
+                StudentCode = $"SV{DateTime.Now:yyMMddHHmmss}"
+            };
+
+            _context.Students.Add(student);
+            await _context.SaveChangesAsync();
+        }
+
+        private async Task EnsureLecturerProfileAsync(IdentityUser user, string? displayName)
+        {
+            var email = (user.Email ?? user.UserName ?? string.Empty).Trim();
+            var resolvedName = !string.IsNullOrWhiteSpace(displayName)
+                ? displayName.Trim()
+                : (await _userManager.GetClaimsAsync(user)).FirstOrDefault(c => c.Type == "DisplayName")?.Value
+                  ?? (!string.IsNullOrWhiteSpace(email) ? email.Split('@')[0] : "Lecturer");
+
+            var existingLecturer = await _context.Lecturers.FirstOrDefaultAsync(l =>
+                l.UserId == user.Id ||
+                (!string.IsNullOrWhiteSpace(email) && l.Email.ToLower() == email.ToLower()));
+
+            if (existingLecturer != null)
+            {
+                if (string.IsNullOrWhiteSpace(existingLecturer.UserId))
+                {
+                    existingLecturer.UserId = user.Id;
+                    await _context.SaveChangesAsync();
+                }
+                return;
+            }
+
+            var lecturer = new Lecturer
+            {
+                UserId = user.Id,
+                Email = email,
+                FullName = resolvedName,
+                LecturerCode = $"GV{DateTime.Now:yyMMddHHmmss}"
+            };
+
+            _context.Lecturers.Add(lecturer);
+            await _context.SaveChangesAsync();
         }
 
         private void AddErrors(IdentityResult result)

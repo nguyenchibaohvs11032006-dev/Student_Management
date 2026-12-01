@@ -76,6 +76,17 @@ body { margin:0; min-width:320px; background:var(--page); color:var(--ink); font
 .home-note p { margin:0; color:var(--muted); line-height:1.5; }
 .home-note-link { display:flex; justify-content:space-between; padding-top:1rem; color:var(--navy-700); border-top:1px solid var(--line); font-weight:700; text-decoration:none; }
 .home-note-link:hover { color:var(--navy-900); }
+.schedule-registration-card .card-header { background:var(--navy-800); }
+.schedule-registration-card .card-header .text-bg-light { color:var(--navy-900)!important; }
+.registration-meta { display:flex; flex-wrap:wrap; gap:.75rem 1.5rem; color:var(--muted); font-size:.88rem; }
+.schedule-list { border:1px solid var(--line); border-radius:.55rem; overflow:hidden; }
+.schedule-list-item { display:flex; flex-wrap:wrap; gap:.35rem 1rem; padding:.65rem .75rem; color:var(--ink); font-size:.86rem; }
+.schedule-list-item + .schedule-list-item { border-top:1px solid var(--line); }
+.schedule-list-item span:first-child { color:var(--navy-700); font-weight:700; }
+.request-status-pending { color:#6b4d00; background:#ffe08a; }
+.request-status-approved { color:#075b38; background:#9fe0bd; }
+.request-status-rejected { color:#7b1520; background:#f3b1b8; }
+.request-status-cancelled { color:#475569; background:#d9e1eb; }
 .text-navy { color:var(--navy-900); }
 .page-heading h1 { margin:.25rem 0 0; }
 .auth-card { max-width:480px; margin:0 auto; border-top:4px solid var(--navy-700); }

@@ -34,12 +34,14 @@
                     <a class="sidebar-link" asp-controller="Attendance" asp-action="Index"><span class="sidebar-icon">✓</span>Attendance</a>
                     <a class="sidebar-link" asp-controller="Tuition" asp-action="Index"><span class="sidebar-icon">$</span>Tuition</a>
                     <a class="sidebar-link" asp-controller="AdminScheduleRequests" asp-action="Index"><span class="sidebar-icon">↔</span>Schedule approval</a>
+                    <a class="sidebar-link" asp-controller="Schedule" asp-action="RegistrationRequests"><span class="sidebar-icon">✓</span>Student registrations</a>
                 }
                 @if (User.IsInRole("Lecturer"))
                 {
                     <div class="sidebar-section">Lecturer</div>
                     <a class="sidebar-link" asp-controller="Attendance" asp-action="Index"><span class="sidebar-icon">✓</span>Attendance</a>
                     <a class="sidebar-link" asp-controller="LecturerSchedules" asp-action="Index"><span class="sidebar-icon">↔</span>Teaching requests</a>
+                    <a class="sidebar-link" asp-controller="Schedule" asp-action="RegistrationRequests"><span class="sidebar-icon">✓</span>Student registrations</a>
                 }
                 @if (User.IsInRole("Student") || User.IsInRole("Lecturer"))
                 {
@@ -48,6 +50,7 @@
                 }
                 @if (User.IsInRole("Student"))
                 {
+                    <a class="sidebar-link" asp-controller="Schedule" asp-action="Register"><span class="sidebar-icon">+</span>Register Schedule</a>
                     <a class="sidebar-link" asp-controller="StudentTuition" asp-action="Index"><span class="sidebar-icon">$</span>My Tuition</a>
                 }
             </nav>
@@ -93,9 +96,9 @@
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>
     <script>
-        document.querySelectorAll('[data-sidebar-toggle]').forEach(function (button) {
-            button.addEventListener('click', function () { document.body.classList.toggle('sidebar-open'); });
-        });
+            document.querySelectorAll('[data-sidebar-toggle]').forEach(function (button) {
+                button.addEventListener('click', function () { document.body.classList.toggle('sidebar-open'); });
+            });
     </script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

@@ -1,0 +1,77 @@
+@model RegistrationRequestListViewModel
+@{
+    ViewData["Title"] = "Registration Requests";
+}
+
+<div class="page-heading d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <span class="home-eyebrow">Approval center</span>
+        <h1>Registration Requests</h1>
+        <p class="text-muted mb-0">Review student requests for the classes and schedules you manage.</p>
+    </div>
+</div>
+
+<form asp-action="RegistrationRequests" method="get" class="card p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-md-auto">
+            <label for="status" class="form-label">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">Pending first</option>
+                <option value="Pending" selected="@(Model.Status == "Pending")">Pending</option>
+                <option value="Approved" selected="@(Model.Status == "Approved")">Approved</option>
+                <option value="Rejected" selected="@(Model.Status == "Rejected")">Rejected</option>
+                <option value="Cancelled" selected="@(Model.Status == "Cancelled")">Cancelled</option>
+            </select>
+        </div>
+        <div class="col-md-auto"><button type="submit" class="btn btn-primary">Filter</button></div>
+    </div>
+</form>
+
+@if (Model.Requests.Count == 0)
+{
+    <div class="alert alert-info">No registration requests match this filter.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Student</th><th>Class</th><th>Course</th><th>Submitted</th><th>Status</th><th>Note</th><th>Actions</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model.Requests)
+                {
+                    var firstSchedule = request.Classroom?.Schedules.OrderBy(schedule => schedule.StudyDate ?? DateTime.MaxValue).ThenBy(schedule => schedule.StartTime).FirstOrDefault();
+                    <tr>
+                        <td>@request.Student?.StudentCode - @request.Student?.FullName</td>
+                        <td>@request.Classroom?.ClassCode</td>
+                        <td>@firstSchedule?.Course?.CourseName</td>
+                        <td>@request.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        <td><span class="badge request-status-@request.Status.ToLowerInvariant()">@request.Status</span></td>
+                        <td>@(string.IsNullOrWhiteSpace(request.Note) ? "-" : request.Note)</td>
+                        <td>
+                            @if (request.Status == ScheduleRegistrationRequest.PendingStatus)
+                            {
+                                <div class="d-flex gap-2">
+                                    <form asp-action="ApproveRegistration" method="post">
+                                        <input type="hidden" name="id" value="@request.Id" />
+                                        <button type="submit" class="btn btn-sm btn-primary">Approve</button>
+                                    </form>
+                                    <form asp-action="RejectRegistration" method="post" class="d-flex gap-1">
+                                        <input type="hidden" name="id" value="@request.Id" />
+                                        <input type="text" name="note" class="form-control form-control-sm" placeholder="Optional note" />
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Reject</button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Reviewed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

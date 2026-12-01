@@ -567,6 +567,49 @@ namespace Student_Management.Migrations
                     b.ToTable("ScheduleChangeRequests");
                 });
 
+            modelBuilder.Entity("Student_Management.Models.ScheduleRegistrationRequest", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ClassroomId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<DateTime?>("ReviewedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ReviewedByUserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("StudentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ClassroomId");
+
+                    b.HasIndex("ReviewedByUserId");
+
+                    b.HasIndex("StudentId", "ClassroomId", "Status");
+
+                    b.ToTable("ScheduleRegistrationRequests");
+                });
+
             modelBuilder.Entity("Student_Management.Models.Student", b =>
                 {
                     b.Property<int>("Id")
@@ -891,6 +934,32 @@ namespace Student_Management.Migrations
                     b.Navigation("Lecturer");
 
                     b.Navigation("OriginalSchedule");
+                });
+
+            modelBuilder.Entity("Student_Management.Models.ScheduleRegistrationRequest", b =>
+                {
+                    b.HasOne("Student_Management.Models.Classroom", "Classroom")
+                        .WithMany()
+                        .HasForeignKey("ClassroomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "ReviewedByUser")
+                        .WithMany()
+                        .HasForeignKey("ReviewedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("Student_Management.Models.Student", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Classroom");
+
+                    b.Navigation("ReviewedByUser");
+
+                    b.Navigation("Student");
                 });
 
             modelBuilder.Entity("Student_Management.Models.Student", b =>

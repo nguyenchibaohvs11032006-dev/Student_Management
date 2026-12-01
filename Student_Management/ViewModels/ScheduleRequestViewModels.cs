@@ -10,6 +10,12 @@ public class LecturerScheduleListViewModel
     public IList<ScheduleChangeRequest> Requests { get; set; } = new List<ScheduleChangeRequest>();
 }
 
+public class RegistrationRequestListViewModel
+{
+    public string? Status { get; set; }
+    public IList<ScheduleRegistrationRequest> Requests { get; set; } = new List<ScheduleRegistrationRequest>();
+}
+
 public class LecturerScheduleRequestViewModel
 {
     public int? OriginalScheduleId { get; set; }
