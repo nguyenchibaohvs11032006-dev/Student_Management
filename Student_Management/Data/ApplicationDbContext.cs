@@ -25,6 +25,7 @@ namespace Student_Management.Data
         public DbSet<AttendanceRecord> AttendanceRecords => Set<AttendanceRecord>();
         public DbSet<TuitionInvoice> TuitionInvoices => Set<TuitionInvoice>();
         public DbSet<TuitionPayment> TuitionPayments => Set<TuitionPayment>();
+        public DbSet<StudentGrade> StudentGrades => Set<StudentGrade>();
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -73,6 +74,39 @@ namespace Student_Management.Data
             builder.Entity<ClassEnrollment>()
                 .HasIndex(enrollment => new { enrollment.ClassroomId, enrollment.StudentId })
                 .IsUnique();
+
+            builder.Entity<StudentGrade>()
+                .HasIndex(grade => new { grade.StudentId, grade.CourseId, grade.ClassroomId })
+                .IsUnique();
+
+            builder.Entity<StudentGrade>()
+                .Property(grade => grade.Result)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+            builder.Entity<StudentGrade>()
+                .HasOne(grade => grade.Student)
+                .WithMany()
+                .HasForeignKey(grade => grade.StudentId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            builder.Entity<StudentGrade>()
+                .HasOne(grade => grade.Course)
+                .WithMany()
+                .HasForeignKey(grade => grade.CourseId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<StudentGrade>()
+                .HasOne(grade => grade.Classroom)
+                .WithMany()
+                .HasForeignKey(grade => grade.ClassroomId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            builder.Entity<StudentGrade>()
+                .HasOne(grade => grade.UpdatedByUser)
+                .WithMany()
+                .HasForeignKey(grade => grade.UpdatedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
 
             builder.Entity<ScheduleRegistrationRequest>()
                 .HasIndex(request => new { request.StudentId, request.ClassroomId, request.Status });

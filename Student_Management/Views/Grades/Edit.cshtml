@@ -1,0 +1,50 @@
+@model StudentGradeEditViewModel
+@using Student_Management.Models
+
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Enter Grade" : "Edit Grade";
+}
+
+<h1>@ViewData["Title"]</h1>
+<div class="card mb-4">
+    <div class="card-body">
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Student</dt>
+            <dd class="col-sm-9">@Model.StudentCode - @Model.StudentName</dd>
+            <dt class="col-sm-3">Subject</dt>
+            <dd class="col-sm-9">@Model.CourseName</dd>
+            <dt class="col-sm-3">Class</dt>
+            <dd class="col-sm-9">@Model.ClassCode</dd>
+        </dl>
+    </div>
+</div>
+
+<form asp-action="@(Model.Id == 0 ? "Create" : "Edit")" method="post" class="col-lg-7">
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+    <input asp-for="StudentId" type="hidden" />
+    <input asp-for="CourseId" type="hidden" />
+    <input asp-for="ClassroomId" type="hidden" />
+    <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+    <div class="mb-3">
+        <label asp-for="Result" class="form-label"></label>
+        <select asp-for="Result" asp-items="Html.GetEnumSelectList<GradeResult>()" class="form-select"></select>
+        <span asp-validation-for="Result" class="text-danger"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Feedback" class="form-label"></label>
+        <textarea asp-for="Feedback" class="form-control" rows="4"></textarea>
+        <span asp-validation-for="Feedback" class="text-danger"></span>
+    </div>
+    @if (Model.IsLocked)
+    {
+        <div class="alert alert-warning">This grade is locked. Only an Admin can update it.</div>
+    }
+    <button class="btn btn-primary" type="submit">Save grade</button>
+    <a class="btn btn-secondary" asp-action="Index">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

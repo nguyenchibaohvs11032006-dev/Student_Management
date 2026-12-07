@@ -1,0 +1,154 @@
+@model StudentGradeIndexViewModel
+@using Student_Management.Models
+
+@{
+    ViewData["Title"] = User.IsInRole("Student") ? "My Grades" : "Grades";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="mb-1">@ViewData["Title"]</h1>
+        <p class="text-muted mb-0">Each subject and class is assessed independently.</p>
+    </div>
+</div>
+
+<form method="get" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input asp-for="Search" class="form-control" placeholder="Student, course, or subject" />
+    </div>
+    <div class="col-md-3">
+        <select asp-for="Result" asp-items="Html.GetEnumSelectList<GradeResult>()" class="form-select">
+            <option value="">All results</option>
+        </select>
+    </div>
+    <div class="col-auto">
+        <button class="btn btn-outline-secondary" type="submit">Filter</button>
+    </div>
+</form>
+
+@if (!User.IsInRole("Student"))
+{
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h2 class="h5 mb-1">Students without a grade</h2>
+                    <p class="text-muted mb-0">Create an independent result for each enrolled student and subject.</p>
+                </div>
+                <span class="badge text-bg-secondary">@Model.EntryTargets.Count pending entry</span>
+            </div>
+
+            @if (Model.EntryTargets.Count == 0)
+            {
+                <div class="alert alert-light border mb-0">There are no enrolled students waiting for a grade.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Subject</th>
+                                <th>Class</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var target in Model.EntryTargets)
+                            {
+                                <tr>
+                                    <td>@target.StudentCode - @target.StudentName</td>
+                                    <td>@target.CourseCode - @target.CourseName</td>
+                                    <td>@target.ClassCode</td>
+                                    <td class="text-end">
+                                        <a class="btn btn-sm btn-primary"
+                                           asp-action="Create"
+                                           asp-route-studentId="@target.StudentId"
+                                           asp-route-courseId="@target.CourseId"
+                                           asp-route-classroomId="@target.ClassroomId">Enter grade</a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (Model.Grades.Count == 0)
+{
+    <div class="alert alert-info">No subject grades are available yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    @if (!User.IsInRole("Student"))
+                    {
+                        <th>Student</th>
+                    }
+                    <th>Subject</th>
+                    <th>Class</th>
+                    <th>Result</th>
+                    <th>Feedback</th>
+                    <th>Updated</th>
+                    @if (User.IsInRole("Admin") || User.IsInRole("Lecturer"))
+                    {
+                        <th></th>
+                    }
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var grade in Model.Grades)
+                {
+                    var badgeClass = grade.Result switch
+                    {
+                        GradeResult.Distinction => "bg-success text-white",
+                        GradeResult.Merit => "bg-info text-dark",
+                        GradeResult.Pass => "bg-secondary text-white",
+                        GradeResult.Fail => "bg-danger text-white",
+                        _ => "bg-warning text-dark"
+                    };
+                    <tr>
+                        @if (!User.IsInRole("Student"))
+                        {
+                            <td>@grade.StudentCode - @grade.StudentName</td>
+                        }
+                        <td>@grade.CourseCode - @grade.CourseName</td>
+                        <td>@grade.ClassCode</td>
+                        <td>
+                            <span class="badge @badgeClass fs-6 px-3 py-1 fw-bold">@grade.ResultCode</span>
+                            <small class="text-dark fw-semibold ms-1">@(grade.IsPassed ? "Passed" : "Not passed")</small>
+                            @if (grade.IsLocked)
+                            {
+                                <span class="badge text-bg-dark">Locked</span>
+                            }
+                        </td>
+                        <td>@(grade.Feedback ?? "—")</td>
+                        <td>@grade.UpdatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</td>
+                        @if (User.IsInRole("Admin") || User.IsInRole("Lecturer"))
+                        {
+                            <td class="text-end">
+                                <a asp-action="Edit" asp-route-id="@grade.Id">Edit</a>
+                                @if (User.IsInRole("Admin"))
+                                {
+                                    <form asp-action="SetLock" method="post" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <input type="hidden" name="id" value="@grade.Id" />
+                                        <input type="hidden" name="locked" value="@(!grade.IsLocked)" />
+                                        <button class="btn btn-link btn-sm" type="submit">@(grade.IsLocked ? "Unlock" : "Lock")</button>
+                                    </form>
+                                }
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

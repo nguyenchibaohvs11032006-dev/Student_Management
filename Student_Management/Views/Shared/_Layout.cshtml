@@ -33,6 +33,7 @@
                     <a class="sidebar-link" asp-controller="Classes" asp-action="Index"><span class="sidebar-icon">▥</span>Classes</a>
                     <a class="sidebar-link" asp-controller="Attendance" asp-action="Index"><span class="sidebar-icon">✓</span>Attendance</a>
                     <a class="sidebar-link" asp-controller="Tuition" asp-action="Index"><span class="sidebar-icon">$</span>Tuition</a>
+                    <a class="sidebar-link" asp-controller="Grades" asp-action="Index"><span class="sidebar-icon">★</span>Grades</a>
                     <a class="sidebar-link" asp-controller="AdminScheduleRequests" asp-action="Index"><span class="sidebar-icon">↔</span>Schedule approval</a>
                     <a class="sidebar-link" asp-controller="Schedule" asp-action="RegistrationRequests"><span class="sidebar-icon">✓</span>Student registrations</a>
                 }
@@ -42,6 +43,7 @@
                     <a class="sidebar-link" asp-controller="Attendance" asp-action="Index"><span class="sidebar-icon">✓</span>Attendance</a>
                     <a class="sidebar-link" asp-controller="LecturerSchedules" asp-action="Index"><span class="sidebar-icon">↔</span>Teaching requests</a>
                     <a class="sidebar-link" asp-controller="Schedule" asp-action="RegistrationRequests"><span class="sidebar-icon">✓</span>Student registrations</a>
+                    <a class="sidebar-link" asp-controller="Grades" asp-action="Index"><span class="sidebar-icon">★</span>Grades</a>
                 }
                 @if (User.IsInRole("Student") || User.IsInRole("Lecturer"))
                 {
@@ -52,6 +54,7 @@
                 {
                     <a class="sidebar-link" asp-controller="Schedule" asp-action="Register"><span class="sidebar-icon">+</span>Register Schedule</a>
                     <a class="sidebar-link" asp-controller="StudentTuition" asp-action="Index"><span class="sidebar-icon">$</span>My Tuition</a>
+                    <a class="sidebar-link" asp-controller="Grades" asp-action="Index"><span class="sidebar-icon">★</span>My Grades</a>
                 }
             </nav>
             <div class="sidebar-account">
