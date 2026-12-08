@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Student_Management.Data;
 using Student_Management.Models;
+using Student_Management.Services;
 using Student_Management.ViewModels;
 
 namespace Student_Management.Controllers;
@@ -13,11 +14,13 @@ public class StudentTuitionController : Controller
 {
     private readonly ApplicationDbContext _context;
     private readonly UserManager<IdentityUser> _userManager;
+    private readonly ITuitionService _tuitionService;
 
-    public StudentTuitionController(ApplicationDbContext context, UserManager<IdentityUser> userManager)
+    public StudentTuitionController(ApplicationDbContext context, UserManager<IdentityUser> userManager, ITuitionService tuitionService)
     {
         _context = context;
         _userManager = userManager;
+        _tuitionService = tuitionService;
     }
 
     public async Task<IActionResult> Index(string? status)
@@ -66,7 +69,6 @@ public class StudentTuitionController : Controller
     {
         if (id != model.InvoiceId) return NotFound();
 
-        await using var transaction = await _context.Database.BeginTransactionAsync();
         var invoice = await _context.TuitionInvoices
             .Include(item => item.Student)
             .FirstOrDefaultAsync(item => item.Id == id);
@@ -80,22 +82,15 @@ public class StudentTuitionController : Controller
 
         if (!ModelState.IsValid)
         {
-            await transaction.RollbackAsync();
             return View(ToPaymentViewModel(invoice, model));
         }
 
-        var amount = model.Amount;
-        invoice.PaidAmount += amount;
-        _context.TuitionPayments.Add(new TuitionPayment
+        var result = await _tuitionService.AddPaymentAsync(invoice.Id, model.Amount, model.PaymentMethod, model.Note);
+        if (!result.IsSuccessful)
         {
-            InvoiceId = invoice.Id,
-            Amount = amount,
-            PaidAt = DateTime.UtcNow,
-            PaymentMethod = model.PaymentMethod.Trim(),
-            Note = model.Note?.Trim()
-        });
-        await _context.SaveChangesAsync();
-        await transaction.CommitAsync();
+            ModelState.AddModelError(string.Empty, result.ErrorMessage!);
+            return View(ToPaymentViewModel(invoice, model));
+        }
 
         TempData["StatusMessage"] = "Tuition payment recorded successfully.";
         return RedirectToAction(nameof(Index));

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Student_Management.Data;
 using Student_Management.Models;
+using Student_Management.Services;
 using Student_Management.ViewModels;
 
 namespace Student_Management.Controllers;
@@ -12,8 +13,13 @@ public class TuitionController : Controller
 {
     private const decimal DefaultPricePerCredit = 100000m;
     private readonly ApplicationDbContext _context;
+    private readonly ITuitionService _tuitionService;
 
-    public TuitionController(ApplicationDbContext context) => _context = context;
+    public TuitionController(ApplicationDbContext context, ITuitionService tuitionService)
+    {
+        _context = context;
+        _tuitionService = tuitionService;
+    }
 
     public async Task<IActionResult> Index(string? search, string? termName, string? status)
     {
@@ -104,18 +110,17 @@ public class TuitionController : Controller
             ModelState.AddModelError(nameof(model.Amount), "Payment cannot exceed the remaining amount.");
         if (!ModelState.IsValid) return View(ToPaymentViewModel(invoice, model));
 
-        await using var transaction = await _context.Database.BeginTransactionAsync();
-        invoice.PaidAmount += model.Amount;
-        _context.TuitionPayments.Add(new TuitionPayment
+        var result = await _tuitionService.AddPaymentAsync(
+            invoice.Id,
+            model.Amount,
+            model.PaymentMethod,
+            model.Note);
+        if (!result.IsSuccessful)
         {
-            InvoiceId = invoice.Id,
-            Amount = model.Amount,
-            PaymentMethod = model.PaymentMethod.Trim(),
-            Note = model.Note?.Trim(),
-            PaidAt = DateTime.UtcNow
-        });
-        await _context.SaveChangesAsync();
-        await transaction.CommitAsync();
+            ModelState.AddModelError(string.Empty, result.ErrorMessage!);
+            return View(ToPaymentViewModel(invoice, model));
+        }
+
         TempData["StatusMessage"] = "Payment recorded successfully.";
         return RedirectToAction(nameof(Details), new { id });
     }
